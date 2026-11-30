@@ -11,5 +11,6 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$(swift build -c release $ARCHS --show-bin-path)/MagicPics" "$APP/Contents/MacOS/"
 cp Info.plist "$APP/Contents/"
 cp Icon/AppIcon.icns "$APP/Contents/Resources/" # regenerate with: swift Icon/make-icon.swift
+cp -R Localization/*.lproj "$APP/Contents/Resources/"
 codesign --force --sign - "$APP"
 echo "Built $APP"

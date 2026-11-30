@@ -1,0 +1,44 @@
+/* English. Keys are the Korean source strings; Tests/MagicPicsTests/LocalizationTests.swift checks that
+   every Korean string in Sources/ has an entry here. */
+
+/* Main window */
+"경로" = "Path";
+"폴더 경로 (예: ~/Pictures)" = "Folder path (e.g. ~/Pictures)";
+"선택…" = "Choose…";
+"시작" = "Start";
+"형식" = "Format";
+"HEIC 우선 (더 작음)" = "HEIC first (smaller)";
+"JPEG만 (호환성)" = "JPEG only (compatible)";
+"처리 중…" = "Working…";
+"폴더나 사진을 창에 끌어다 놓아도 됩니다" = "You can also drop folders or photos onto this window";
+"하위 폴더까지 원본 해상도 그대로 다시 압축하고, 화질 검증을 통과하면서 용량이 %@ 이상 줄어든 파일만 교체합니다. 원본은 휴지통으로 이동하며 촬영일·위치 등 메타데이터는 유지됩니다." = "Re-compresses every photo, subfolders included, at full resolution, and replaces only the files that pass the quality check and shrink by at least %@. Originals go to the Trash; capture date, location and other metadata are kept.";
+"이미지 %lld개를 처리할까요?" = "Process %lld images?";
+"압축 후 원본 교체" = "Compress and Replace Originals";
+"화질 검증을 통과하고 용량이 %@ 이상 줄어든 파일만 교체합니다. 원본은 휴지통으로 이동합니다." = "Only files that pass the quality check and shrink by at least %@ are replaced. Originals go to the Trash.";
+"%lld/%lld 완료 · %@ 절감" = "%lld/%lld done · %@ saved";
+"경로를 찾을 수 없습니다: %@" = "Path not found: %@";
+"이미지 파일이 없습니다" = "No image files found";
+"Finder에서 보기" = "Show in Finder";
+
+/* Per-file results */
+"심볼릭 링크" = "Symbolic link";
+"이미 처리됨" = "Already processed";
+"지원하지 않는 형식" = "Unsupported format";
+"여러 장이 든 파일" = "Contains several images";
+"이미지 외 데이터 포함 (모션 포토·편집 이력 등)" = "Contains more than the image (motion photo, edit history, …)";
+"16비트 이미지" = "16-bit image";
+"HDR 이미지" = "HDR image";
+"%@ 파일이 이미 있음" = "%@ already exists";
+"화질을 유지하며 충분히 줄일 수 없음" = "Can't shrink enough without losing quality";
+"이미지를 읽을 수 없습니다" = "Can't read the image";
+"교체 실패 — 원본은 제자리 또는 휴지통에 있습니다" = "Replacement failed — the original is in place or in the Trash";
+
+/* Menu bar */
+"Magic Pics 열기" = "Open Magic Pics";
+"설정…" = "Settings…";
+"종료" = "Quit";
+
+/* Settings */
+"언어" = "Language";
+"시스템 설정 따르기" = "Same as System";
+"앱을 다시 시작하면 적용됩니다." = "Takes effect when the app restarts.";
