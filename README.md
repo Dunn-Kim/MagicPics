@@ -47,14 +47,13 @@ macOS 14 이상, Apple Silicon과 Intel Mac 모두에서 동작합니다.
 
 ### 내려받아 설치
 
-1. [Releases](https://github.com/Dunn-Kim/magic-pics/releases/latest)에서 최신 `MagicPics-<버전>-*.zip`을 받습니다.
+1. [Releases](https://github.com/Dunn-Kim/magic-pics/releases/latest)에서 최신 `MagicPics-<버전>-universal.zip`을 받습니다.
 2. 압축을 풀고 `Magic Pics.app`을 응용 프로그램 폴더로 옮깁니다.
 3. 처음 열 때 macOS가 막으면(Apple 공증을 받지 않은 ad-hoc 서명 앱이기 때문입니다):
    - macOS 15 이상: 한 번 열기를 시도한 뒤 시스템 설정 → 개인정보 보호 및 보안 맨 아래에서 **그래도 열기**를 누릅니다.
    - macOS 14: Finder에서 앱을 Control-클릭(우클릭)한 뒤 **열기**를 누릅니다.
 
-> 현재 배포된 **0.1.0**은 Apple Silicon, macOS 15 이상 전용입니다. Intel·macOS 14 지원, 메뉴 막대,
-> 언어 설정, 외장 디스크(exFAT·FAT32) 지원은 다음 릴리스부터 들어갑니다. 지금 쓰려면 아래처럼 소스에서 빌드하세요.
+0.1.0에서 업데이트한다면 앱을 종료한 뒤 새 `Magic Pics.app`으로 덮어쓰면 됩니다. 이미 처리한 사진은 그대로 건너뜁니다.
 
 ### 소스에서 빌드해 설치
 
