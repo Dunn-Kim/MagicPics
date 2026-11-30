@@ -5,13 +5,7 @@ import Testing
 @MainActor @Test func runsExactlyTheConfirmedBatchAndReportsEveryFile() async throws {
     let dir = try tempDir()
     defer { try? FileManager.default.removeItem(at: dir) }
-    let trash = dir.appending(path: ".trash") // hidden, so the scan ignores it
-    try FileManager.default.createDirectory(at: trash, withIntermediateDirectories: true)
-    let model = BatchModel(discard: { url in
-        let dest = trash.appending(path: url.lastPathComponent)
-        try FileManager.default.moveItem(at: url, to: dest)
-        return dest
-    })
+    let model = BatchModel(discard: try fakeTrash(in: dir))
 
     try writeImage(to: dir.appending(path: "photo.png"), type: .png, Bitmap.photo(200, 200))
     var noise = Bitmap.photo(200, 200)
@@ -35,7 +29,7 @@ import Testing
     #expect(model.visibleJobs.count == 2)
     #expect(model.summary.hasPrefix("2/2 완료"))
     #expect(FileManager.default.fileExists(atPath: dir.appending(path: "photo.heic").path))
-    #expect(FileManager.default.fileExists(atPath: trash.appending(path: "photo.png").path))
+    #expect(FileManager.default.fileExists(atPath: dir.appending(path: ".trash/photo.png").path))
 
     await model.scan(path: dir.appending(path: "missing").path)
     #expect(model.notice?.hasPrefix("경로를 찾을 수 없습니다") == true)
@@ -56,17 +50,14 @@ import Testing
 @MainActor @Test func stopLetsRunningFilesFinishAndStartsNoMore() async throws {
     let dir = try tempDir()
     defer { try? FileManager.default.removeItem(at: dir) }
-    let trash = dir.appending(path: ".trash")
-    try FileManager.default.createDirectory(at: trash, withIntermediateDirectories: true)
+    let trash = try fakeTrash(in: dir)
     for i in 0..<16 { try writeImage(to: dir.appending(path: "\(i).png"), type: .png, Bitmap.photo(200, 200)) }
     // Each replacement is held just before its original goes to the Trash, until the gate opens.
     let replacing = DispatchSemaphore(value: 0), gate = DispatchSemaphore(value: 0)
     let model = BatchModel(discard: { url in
         replacing.signal()
         gate.wait()
-        let dest = trash.appending(path: url.lastPathComponent)
-        try FileManager.default.moveItem(at: url, to: dest)
-        return dest
+        return try trash(url)
     })
     await model.scan(path: dir.path)
     model.confirm(format: .heic)

@@ -73,7 +73,7 @@ final class BatchModel {
     func scan(_ urls: [URL]) async {
         guard !isBusy else { return }
         running = true
-        let files = await findImages(urls)
+        let files = await imageFiles(in: urls)
         running = false
         if files.isEmpty {
             notice = String(localized: "이미지 파일이 없습니다")
@@ -126,11 +126,6 @@ func parsePath(_ text: String) -> URL? {
         .replacingOccurrences(of: "\\ ", with: " ")
     let url = URL(filePath: (cleaned as NSString).expandingTildeInPath)
     return FileManager.default.fileExists(atPath: url.path) ? url : nil
-}
-
-@concurrent
-private func findImages(_ urls: [URL]) async -> [URL] {
-    imageFiles(in: urls)
 }
 
 @concurrent

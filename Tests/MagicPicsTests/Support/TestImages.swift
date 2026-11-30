@@ -41,6 +41,17 @@ func tempDir() throws -> URL {
     return dir
 }
 
+/// Stand-in for the Trash: discarded originals move into `dir/.trash` (hidden, so scans skip it).
+func fakeTrash(in dir: URL) throws -> @Sendable (URL) throws -> URL? {
+    let trash = dir.appending(path: ".trash")
+    try FileManager.default.createDirectory(at: trash, withIntermediateDirectories: true)
+    return { url in
+        let dest = trash.appending(path: url.lastPathComponent)
+        try FileManager.default.moveItem(at: url, to: dest)
+        return dest
+    }
+}
+
 /// The bitmap as an image tagged with `space`. The context owns its memory, so the image never
 /// points at a buffer that has gone away.
 func cgImage(_ bitmap: Bitmap, space: CGColorSpace = CGColorSpace(name: CGColorSpace.sRGB)!,
