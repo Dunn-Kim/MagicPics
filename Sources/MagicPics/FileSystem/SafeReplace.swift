@@ -38,14 +38,14 @@ func replace(_ original: URL, with newFile: URL, at target: URL, discard: (URL) 
     if target == original {
         // Original out of the way first, then the new file in; undo if that fails.
         let trashed = try discard(original)
-        guard renamex_np(newFile.path, target.path, UInt32(RENAME_EXCL)) == 0 else {
+        guard renameExclusive(newFile, to: target) else {
             if let trashed { try? FileManager.default.moveItem(at: trashed, to: original) }
             throw ReplaceError.failed
         }
         return true
     }
     // New name: claim it atomically (parallel jobs may race for it), then discard the original.
-    guard renamex_np(newFile.path, target.path, UInt32(RENAME_EXCL)) == 0 else {
+    guard renameExclusive(newFile, to: target) else {
         if errno == EEXIST { return false }
         throw ReplaceError.failed
     }
@@ -56,4 +56,21 @@ func replace(_ original: URL, with newFile: URL, at target: URL, discard: (URL) 
         throw error
     }
     return true
+}
+
+/// `rename` that fails with EEXIST rather than replace an existing `target`. Volumes without RENAME_EXCL
+/// (FAT32 and exFAT — SD cards, USB drives — and some network shares) answer ENOTSUP: there the name is claimed
+/// by an exclusive create, still atomic against parallel jobs, and the new file renamed over that placeholder.
+// ponytail: a crash between claim and rename leaves an empty file at `target`; sweep them if that ever shows up.
+private func renameExclusive(_ file: URL, to target: URL) -> Bool {
+    if renamex_np(file.path, target.path, UInt32(RENAME_EXCL)) == 0 { return true }
+    guard errno == ENOTSUP else { return false }
+    let fd = open(target.path, O_CREAT | O_EXCL | O_WRONLY, 0o600)
+    guard fd >= 0 else { return false }
+    close(fd)
+    if rename(file.path, target.path) == 0 { return true }
+    let error = errno
+    unlink(target.path)
+    errno = error
+    return false
 }
