@@ -21,7 +21,7 @@ Magic Pics는 오픈소스 생태계와, 사진 때문에 부족해진 저장공
 
 ## 내려받기
 
-최신 버전은 **0.1.0**입니다. [Releases](https://github.com/Dunn-Kim/MagicPics/releases/latest)에서
+최신 버전은 **0.1.0**입니다. [Releases](https://github.com/Dunn-Kim/magic-pics/releases/latest)에서
 `MagicPics-0.1.0-arm64.zip`을 받아 압축을 풀고 `Magic Pics.app`을 응용 프로그램 폴더로 옮기세요.
 Apple Silicon Mac, macOS 15 이상용입니다. Intel Mac은 아래 "빌드와 설치"대로 직접 빌드하세요.
 
@@ -78,8 +78,8 @@ PSNR 40 dB 이상이면 일반적으로 눈으로 구분하기 어렵다고 봅�
 ## 빌드와 설치
 
 ```sh
-git clone https://github.com/Dunn-Kim/MagicPics.git
-cd MagicPics
+git clone https://github.com/Dunn-Kim/magic-pics.git
+cd magic-pics
 ./build.sh                                  # "build/Magic Pics.app" 생성 (유니버설, ad-hoc 서명)
 ditto "build/Magic Pics.app" "/Applications/Magic Pics.app"
 ```
