@@ -28,6 +28,19 @@ import Testing
     #expect(!reference.isIndistinguishable(from: try cgImage(Bitmap.photo(512, 256))))
 }
 
+@Test func judgesPartialEdgeTilesByTheirOwnSize() throws {
+    // 300 × 200: the bottom-right tile is 12 × 8 px. +12 blue (≈ 128 there, nothing clips) across it is
+    // ≈ 31 dB for those 96 px (must fail); averaged over a full 32 × 32 tile it would read ≈ 42 dB and pass.
+    let base = Bitmap.photo(300, 200)
+    let reference = try #require(Reference(try cgImage(base)))
+    var corner = base
+    for y in 192..<200 {
+        for x in 288..<300 { corner.px[(y * 300 + x) * 4 + 2] += 12 }
+    }
+    #expect(!reference.isIndistinguishable(from: try cgImage(corner)))
+    #expect(reference.isIndistinguishable(from: try cgImage(base)))
+}
+
 @Test func comparesWideGamutImagesInTheirOwnSpace() throws {
     let p3 = CGColorSpace(name: CGColorSpace.displayP3)!
     let image = try cgImage(Bitmap.photo(256, 256), space: p3)
