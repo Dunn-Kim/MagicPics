@@ -6,18 +6,6 @@ enum ReplaceError: LocalizedError {
     var errorDescription: String? { String(localized: "교체 실패 — 원본은 제자리 또는 휴지통에 있습니다") }
 }
 
-private let processedMark = "app.picpress.optimized"
-
-/// True if the app already wrote this file (extended attribute), so reruns skip it.
-/// The name predates the rename to Magic Pics; keep it, or files processed before would be re-encoded.
-func isMarkedProcessed(_ url: URL) -> Bool {
-    getxattr(url.path, processedMark, nil, 0, 0, 0) >= 0
-}
-
-func fileSize(_ url: URL) -> Int {
-    (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
-}
-
 /// Moves `url` to the Trash and returns where it went (so a failed replacement can be rolled back).
 func moveToTrash(_ url: URL) throws -> URL? {
     var trashed: NSURL?
@@ -33,7 +21,7 @@ func replace(_ original: URL, with newFile: URL, at target: URL, discard: (URL) 
     let attributes = try FileManager.default.attributesOfItem(atPath: original.path)
         .filter { [.creationDate, .modificationDate, .posixPermissions].contains($0.key) }
     try? FileManager.default.setAttributes(attributes, ofItemAtPath: newFile.path)
-    _ = setxattr(newFile.path, processedMark, "1", 1, 0, 0)
+    markProcessed(newFile)
 
     if target == original {
         // Original out of the way first, then the new file in; undo if that fails.
