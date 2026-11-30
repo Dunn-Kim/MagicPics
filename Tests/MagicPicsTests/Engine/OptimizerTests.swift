@@ -7,13 +7,7 @@ import UniformTypeIdentifiers
 @Test func replacesOnlyWhenSmallerAndIndistinguishable() throws {
     let dir = try tempDir()
     defer { try? FileManager.default.removeItem(at: dir) }
-    let trash = dir.appending(path: "trash")
-    try FileManager.default.createDirectory(at: trash, withIntermediateDirectories: true)
-    let discard = { (url: URL) -> URL? in
-        let dest = trash.appending(path: url.lastPathComponent)
-        try FileManager.default.moveItem(at: url, to: dest)
-        return dest
-    }
+    let discard = try fakeTrash(in: dir)
 
     // Smooth photo-like JPEG with orientation + EXIF/GPS + old date + private perms → HEIC; all of it kept.
     let photo = dir.appending(path: "photo.jpg")
@@ -28,7 +22,7 @@ import UniformTypeIdentifiers
     #expect(out.lastPathComponent == "photo.heic")
     #expect(b == before && a < b && fileSize(out) == a)
     #expect(!FileManager.default.fileExists(atPath: photo.path))
-    #expect(FileManager.default.fileExists(atPath: trash.appending(path: "photo.jpg").path))
+    #expect(FileManager.default.fileExists(atPath: dir.appending(path: ".trash/photo.jpg").path))
     let props = properties(out)
     #expect(props[kCGImagePropertyPixelWidth] as? Int == 600 && props[kCGImagePropertyPixelHeight] as? Int == 400)
     #expect(props[kCGImagePropertyOrientation] as? Int == 6)

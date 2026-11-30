@@ -2,8 +2,9 @@ import Foundation
 import UniformTypeIdentifiers
 
 /// Expands folders recursively into image files, without duplicates. Skips hidden files and packages
-/// (e.g. a Photos library, whose internals must never be rewritten).
-func imageFiles(in urls: [URL]) -> [URL] {
+/// (e.g. a Photos library, whose internals must never be rewritten). Off the caller's actor: big folders take a while.
+@concurrent
+func imageFiles(in urls: [URL]) async -> [URL] {
     let isImage = { (url: URL) in UTType(filenameExtension: url.pathExtension)?.conforms(to: .image) == true }
     var seen = Set<String>()
     return urls.flatMap { url -> [URL] in
