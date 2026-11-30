@@ -72,15 +72,15 @@ PSNR 40 dB 이상이면 일반적으로 눈으로 구분하기 어렵다고 봅�
 
 ## 요구 사항
 
-- macOS 15 이상
-- 빌드: Xcode 26 이상 (Swift 6.2 이상). `build.sh`는 빌드하는 Mac의 아키텍처(Apple Silicon 또는 Intel)용 앱을 만듭니다.
+- macOS 14 이상, Apple Silicon 또는 Intel
+- 빌드: Xcode 26 이상 (Swift 6.2 이상). `build.sh`는 Apple Silicon과 Intel에서 모두 실행되는 유니버설 앱을 만듭니다.
 
 ## 빌드와 설치
 
 ```sh
 git clone https://github.com/Dunn-Kim/MagicPics.git
 cd MagicPics
-./build.sh                                  # "build/Magic Pics.app" 생성 (ad-hoc 서명)
+./build.sh                                  # "build/Magic Pics.app" 생성 (유니버설, ad-hoc 서명)
 ditto "build/Magic Pics.app" "/Applications/Magic Pics.app"
 ```
 
