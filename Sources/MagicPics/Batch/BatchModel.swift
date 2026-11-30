@@ -43,25 +43,27 @@ final class BatchModel {
     var notice: String?
 
     private let discard: @Sendable (URL) throws -> URL?
+    private var batch: Task<Void, Never>?
+    private var stopping = false // set once, on quit
 
     init(discard: @escaping @Sendable (URL) throws -> URL? = moveToTrash) {
         self.discard = discard
     }
 
-    var isBusy: Bool { running || confirming }
+    var isBusy: Bool { running || confirming || stopping }
 
     /// Newest first, so progress stays in view without scrolling; queued files are hidden.
     var visibleJobs: [Job] { jobs.filter { !$0.status.isWaiting }.reversed() }
 
     var summary: String {
         let done = jobs.filter(\.status.isFinished).count
-        let saved = jobs.reduce(0) { $0 + $1.status.saved }
-        return "\(done)/\(jobs.count) 완료 · \(saved.formatted(.byteCount(style: .file))) 절감"
+        let saved = jobs.reduce(0) { $0 + $1.status.saved }.formatted(.byteCount(style: .file))
+        return String(localized: "\(done)/\(jobs.count) 완료 · \(saved) 절감")
     }
 
     func scan(path: String) async {
         guard let url = parsePath(path) else {
-            notice = "경로를 찾을 수 없습니다: \(path)"
+            notice = String(localized: "경로를 찾을 수 없습니다: \(path)")
             return
         }
         await scan([url])
@@ -74,7 +76,7 @@ final class BatchModel {
         let files = await findImages(urls)
         running = false
         if files.isEmpty {
-            notice = "이미지 파일이 없습니다"
+            notice = String(localized: "이미지 파일이 없습니다")
         } else {
             pending = files
             confirming = true
@@ -85,16 +87,17 @@ final class BatchModel {
     /// synchronously, so no scan can swap `pending` before work starts; then works through them.
     @discardableResult
     func confirm(format: OutputFormat) -> Task<Void, Never> {
-        guard !running else { return Task {} }
+        guard !running, !stopping else { return Task {} }
         jobs = pending.map { Job(src: $0) } // a new batch starts a fresh list, so indices below stay valid
         pending = []
         confirming = false
         running = true
-        let batch = jobs, discard = discard
-        return Task {
+        let files = jobs, discard = discard
+        let task = Task {
             await withTaskGroup(of: (Int, Job.Status).self) { group in
-                for (i, job) in batch.enumerated() {
+                for (i, job) in files.enumerated() {
                     if i >= workers, let result = await group.next() { jobs[result.0].status = result.1 }
+                    if stopping { break } // start nothing new; the files already running finish
                     jobs[i].status = .working
                     group.addTask { (i, await optimizeJob(job.src, format: format, discard: discard)) }
                 }
@@ -102,6 +105,16 @@ final class BatchModel {
             }
             running = false
         }
+        batch = task
+        return task
+    }
+
+    /// Starts no new files (nor batches) and returns once the ones being worked on are finished. Quitting
+    /// mid-file could strike between trashing an original and putting its replacement in place, losing the
+    /// replacement. A flag rather than task cancellation, so a running file is never asked to stop half-way.
+    func stop() async {
+        stopping = true
+        await batch?.value
     }
 }
 

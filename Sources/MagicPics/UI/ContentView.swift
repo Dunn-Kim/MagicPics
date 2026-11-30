@@ -4,7 +4,7 @@ private let savingsText = minSavings.formatted(.percent)
 
 struct ContentView: View {
     @AppStorage("format") private var format = OutputFormat.heic
-    @State private var model = BatchModel()
+    @Bindable var model: BatchModel
     @State private var path = ""
     @State private var dropTargeted = false
     @State private var picking = false
@@ -15,6 +15,9 @@ struct ContentView: View {
             if !model.jobs.isEmpty { results }
         }
         .frame(minWidth: 520, minHeight: 560)
+        // In the Dock only while the window is open; closed, the app lives in the menu bar.
+        .onAppear { NSApp.setActivationPolicy(.regular) }
+        .onDisappear { NSApp.setActivationPolicy(.accessory) }
         .dropDestination(for: URL.self) { urls, _ in
             guard !model.isBusy else { return false }
             Task { await model.scan(urls) }
@@ -52,7 +55,7 @@ struct ContentView: View {
                 Image(systemName: "photo.on.rectangle.angled")
                     .font(.system(size: 28))
                     .foregroundStyle(.secondary)
-                Text(model.running ? "처리 중…" : "폴더나 사진을 창에 끌어다 놓아도 됩니다")
+                (model.running ? Text("처리 중…") : Text("폴더나 사진을 창에 끌어다 놓아도 됩니다"))
                     .foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, minHeight: 90)

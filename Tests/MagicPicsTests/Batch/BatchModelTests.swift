@@ -52,3 +52,42 @@ import Testing
     #expect(parsePath("~")?.path == NSHomeDirectory())
     #expect(parsePath(dir.appending(path: "missing").path) == nil)
 }
+
+@MainActor @Test func stopLetsRunningFilesFinishAndStartsNoMore() async throws {
+    let dir = try tempDir()
+    defer { try? FileManager.default.removeItem(at: dir) }
+    let trash = dir.appending(path: ".trash")
+    try FileManager.default.createDirectory(at: trash, withIntermediateDirectories: true)
+    for i in 0..<16 { try writeImage(to: dir.appending(path: "\(i).png"), type: .png, Bitmap.photo(200, 200)) }
+    // Each replacement is held just before its original goes to the Trash, until the gate opens.
+    let replacing = DispatchSemaphore(value: 0), gate = DispatchSemaphore(value: 0)
+    let model = BatchModel(discard: { url in
+        replacing.signal()
+        gate.wait()
+        let dest = trash.appending(path: url.lastPathComponent)
+        try FileManager.default.moveItem(at: url, to: dest)
+        return dest
+    })
+    await model.scan(path: dir.path)
+    model.confirm(format: .heic)
+    let midReplace = await Task.detached { waitUpTo30s(replacing) }.value
+    try #require(midReplace)
+
+    async let stopped: Void = model.stop() // what quitting the app waits for
+    for _ in 0..<16 { gate.signal() }
+    await stopped
+
+    #expect(!model.running && model.isBusy) // and no new batch can start
+    let finished = model.jobs.filter(\.status.isFinished), neverStarted = model.jobs.filter(\.status.isWaiting)
+    #expect(finished.count + neverStarted.count == 16) // nothing cut off mid-file
+    #expect(!finished.isEmpty && !neverStarted.isEmpty)
+    #expect(finished.allSatisfy { $0.status.saved > 0 }) // each one held mid-replace completed its replacement
+    let files = try FileManager.default.contentsOfDirectory(atPath: dir.path)
+    #expect(files.filter { $0.hasSuffix(".heic") }.count == finished.count)
+    #expect(files.filter { $0.hasSuffix(".png") }.count == neverStarted.count)
+}
+
+/// Blocking wait, kept out of async code (where `DispatchSemaphore.wait` is unavailable).
+private func waitUpTo30s(_ semaphore: DispatchSemaphore) -> Bool {
+    semaphore.wait(timeout: .now() + 30) == .success
+}

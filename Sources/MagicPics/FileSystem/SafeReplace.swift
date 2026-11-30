@@ -3,7 +3,7 @@ import Foundation
 enum ReplaceError: LocalizedError {
     case failed
 
-    var errorDescription: String? { "교체 실패 — 원본은 제자리 또는 휴지통에 있습니다" }
+    var errorDescription: String? { String(localized: "교체 실패 — 원본은 제자리 또는 휴지통에 있습니다") }
 }
 
 private let processedMark = "app.picpress.optimized"
