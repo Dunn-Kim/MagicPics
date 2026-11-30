@@ -160,11 +160,12 @@ swift test         # 테스트
 
 ```
 Sources/MagicPics/
-├── App/          진입점, 창·메뉴 막대·설정, 종료 처리
-├── Engine/       압축 판단 — 출력 형식, 인코딩·검증, 화질 비교, 파일 구조 검사
-├── FileSystem/   폴더 탐색, 원자적 교체·휴지통·처리 표시
+├── App/          진입점(창·메뉴 막대·설정), 종료 처리
+├── UI/           화면 — 메인 창, 결과 행, 메뉴 막대 메뉴, 설정
 ├── Batch/        작업 상태, 동시 처리(최대 4개), 확인 흐름
-└── UI/           화면 — 메인 창, 결과 행, 메뉴 막대 메뉴, 설정
+├── Engine/       압축 판단 — 출력 형식, 인코딩·검증, 화질 비교, 파일 구조 검사
+└── FileSystem/   폴더 탐색, 경로 입력, 처리 표시, 원자적 교체·휴지통
+CLAUDE.md              파일별 역할·주요 심볼 지도와 구조 규칙 (의존 방향 App → UI → Batch → Engine → FileSystem)
 Localization/          번역 — 키는 한국어 원문, en.lproj에 영어
 Tests/MagicPicsTests/  같은 구조의 테스트
 Icon/                  아이콘 생성기와 결과물

@@ -1,5 +1,4 @@
 import CoreGraphics
-import Foundation
 
 // Calibration knobs: PSNR (dB) of the re-encode vs. the original, 8-bit RGB, drawn in the original's
 // own space (sRGB for the calibration set; Display P3 would read ≈ 1 dB higher for the same encode).

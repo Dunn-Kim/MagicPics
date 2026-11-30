@@ -1,33 +1,6 @@
 import Foundation
 import Observation
 
-struct Job: Identifiable {
-    enum Status {
-        case waiting, working
-        case done(Outcome)
-        case failed(String)
-
-        var isWaiting: Bool {
-            if case .waiting = self { true } else { false }
-        }
-
-        var isFinished: Bool {
-            switch self {
-            case .waiting, .working: false
-            case .done, .failed: true
-            }
-        }
-
-        var saved: Int {
-            if case let .done(.replaced(_, before, after)) = self { before - after } else { 0 }
-        }
-    }
-
-    let id = UUID()
-    let src: URL
-    var status = Status.waiting
-}
-
 // ponytail: fixed worker count; each holds a decoded image plus two RGBA copies (measured peak ≈ 0.85 GB for 48 MP).
 // Throughput is bound by the shared HEVC encoder/decoder, not cores: 4 → 8 workers gained ≈ 15% on an M3 Pro
 // for twice the memory. Make it adaptive to free memory if huge panoramas OOM.
@@ -116,16 +89,6 @@ final class BatchModel {
         stopping = true
         await batch?.value
     }
-}
-
-/// Turns a typed or pasted path into a URL: trims whitespace and quotes, unescapes Terminal-style `\ `,
-/// expands `~`. Nil if nothing exists there.
-func parsePath(_ text: String) -> URL? {
-    let cleaned = text
-        .trimmingCharacters(in: .whitespacesAndNewlines.union(CharacterSet(charactersIn: "\"'")))
-        .replacingOccurrences(of: "\\ ", with: " ")
-    let url = URL(filePath: (cleaned as NSString).expandingTildeInPath)
-    return FileManager.default.fileExists(atPath: url.path) ? url : nil
 }
 
 @concurrent

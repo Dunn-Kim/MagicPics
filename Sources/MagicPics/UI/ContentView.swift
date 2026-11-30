@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 private let savingsText = minSavings.formatted(.percent)
 

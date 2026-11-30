@@ -76,6 +76,10 @@ func optimize(_ src: URL, format: OutputFormat, discard: (URL) throws -> URL? = 
     return .skipped(String(localized: "화질을 유지하며 충분히 줄일 수 없음"))
 }
 
+func fileSize(_ url: URL) -> Int {
+    (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+}
+
 private func bitDepth(_ source: CGImageSource) -> Int {
     (CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any])?[kCGImagePropertyDepth] as? Int ?? 8
 }

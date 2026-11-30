@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import UniformTypeIdentifiers
 @testable import MagicPics
 
 /// exFAT (most SD cards and USB drives) has no atomic exclusive rename; replacing must still work there.

@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import UniformTypeIdentifiers
 @testable import MagicPics
 
 @MainActor @Test func runsExactlyTheConfirmedBatchAndReportsEveryFile() async throws {
@@ -33,18 +34,6 @@ import Testing
 
     await model.scan(path: dir.appending(path: "missing").path)
     #expect(model.notice?.hasPrefix("경로를 찾을 수 없습니다") == true)
-}
-
-@Test func parsesTypedOrPastedPaths() throws {
-    let dir = try tempDir()
-    defer { try? FileManager.default.removeItem(at: dir) }
-    let spaced = dir.appending(path: "My Photos")
-    try FileManager.default.createDirectory(at: spaced, withIntermediateDirectories: true)
-
-    #expect(parsePath("  '\(spaced.path)'\n")?.lastPathComponent == "My Photos") // quoted, padded
-    #expect(parsePath(spaced.path.replacingOccurrences(of: " ", with: "\\ "))?.lastPathComponent == "My Photos") // Terminal-escaped
-    #expect(parsePath("~")?.path == NSHomeDirectory())
-    #expect(parsePath(dir.appending(path: "missing").path) == nil)
 }
 
 @MainActor @Test func stopLetsRunningFilesFinishAndStartsNoMore() async throws {
